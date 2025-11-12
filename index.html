@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JobHunt - Find Your Dream Job</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#" class="logo">
+        <span class="job-text">Job</span><span class="sathi-text">Hunt</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#jobs">Jobs</a>
+        <a href="#companies">Companies</a>
+        <a href="#applications">My Applications</a>
+      </nav>
+      <div class="auth-links" id="authLinks">
+        <button class="login-btn" onclick="openModal('loginModal')">Login</button>
+        <button class="register-btn" onclick="openModal('registerModal')">Register</button>
+      </div>
+      <div class="user-profile" id="userProfile" style="display: none;">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <span class="user-name" id="userName">User</span>
+        <div class="user-dropdown">
+          <a href="#" onclick="logout()">Logout</a>
+        </div>
+      </div>
+      <button id="darkModeToggle" class="dark-toggle"><i class="fas fa-moon"></i></button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Find your dream job now</h1>
+        <p>5 lakh+ jobs for you to explore</p>
+        <div class="search-container">
+          <input type="text" id="jobSearch" placeholder="Search for jobs, companies..." />
+          <button onclick="searchJobs()"><i class="fas fa-search"></i> Search</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Job Listings Section -->
+    <section class="job-listings" id="jobs">
+      <div class="container">
+        <h2 class="section-title">Featured Job Categories</h2>
+        
+        <!-- Filters -->
+        <div class="filter-buttons">
+          <button class="filter-btn active" onclick="filterJobs('all', this)">All Jobs</button>
+          <button class="filter-btn" onclick="filterJobs('tech', this)">Tech</button>
+          <button class="filter-btn" onclick="filterJobs('marketing', this)">Marketing</button>
+          <button class="filter-btn" onclick="filterJobs('finance', this)">Finance</button>
+        </div>
+
+        <!-- Extra Filters -->
+        <div class="extra-filters">
+          <select id="jobTypeFilter" onchange="applyExtraFilters()">
+            <option value="">Job Type</option>
+            <option value="fulltime">Full-Time</option>
+            <option value="parttime">Part-Time</option>
+            <option value="remote">Remote</option>
+            <option value="internship">Internship</option>
+          </select>
+
+          <select id="locationFilter" onchange="applyExtraFilters()">
+            <option value="">Location</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Bangalore">Bangalore</option>
+            <option value="Remote">Remote</option>
+          </select>
+        </div>
+        
+        <div id="loadingState" class="loading-state">
+          <div class="loader"></div>
+          <p>Loading jobs...</p>
+        </div>
+        
+        <div id="errorState" class="error-state" style="display: none;">
+          <h3 id="errorMessage">Error loading jobs</h3>
+          <p id="errorDetail"></p>
+          <button onclick="filterJobs('all', document.querySelector('.filter-btn.active'))">Retry</button>
+        </div>
+        
+        <div id="jobContainer" class="job-container"></div>
+      </div>
+    </section>
+
+    <!-- My Applications -->
+    <section class="applications" id="applications">
+      <div class="container">
+        <h2 class="section-title">My Applications</h2>
+        <div id="applicationsContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 JobHunt. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Modals -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('loginModal')">&times;</button>
+      <h2>Login</h2>
+      <form id="loginForm" onsubmit="loginUser(event)">
+        <div class="form-group"><label>Email</label><input type="email" id="loginEmail" required/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPassword" required/></div>
+        <button type="submit" class="submit-btn">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="registerModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('registerModal')">&times;</button>
+      <h2>Register</h2>
+      <form id="registerForm" onsubmit="registerUser(event)">
+        <div class="form-group"><label>Full Name</label><input type="text" id="registerName" required/></div>
+        <div class="form-group"><label>Email</label><input type="email" id="registerEmail" required/></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="registerPhone" required/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="registerPassword" required minlength="6"/></div>
+        <button type="submit" class="submit-btn">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="applicationModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('applicationModal')">&times;</button>
+      <h2 id="applicationTitle">Apply for Job</h2>
+      <form id="applicationForm" onsubmit="submitApplication(event)">
+        <div class="form-group"><label>Full Name</label><input type="text" id="applicantName" required/></div>
+        <div class="form-group"><label>Email</label><input type="email" id="applicantEmail" required/></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="applicantPhone" required/></div>
+        <div class="form-group"><label>Cover Letter</label><textarea id="coverLetter" rows="4"></textarea></div>
+        <button type="submit" class="submit-btn">Submit Application</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="companyModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('companyModal')">&times;</button>
+      <h2 id="companyName">Company Name</h2>
+      <p id="companyDetails">Details about company...</p>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="notification" class="notification"></div>
+
+  <!-- Dummy Jobs Script -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const jobs = [
+        {
+          title: "Frontend Developer",
+          company: "Google India",
+          location: "Bangalore",
+          type: "Full-Time",
+          category: "tech",
+          salary: "₹15 - ₹25 LPA",
+          description: "React, JavaScript, HTML, CSS. Work on scalable UI for web apps."
+        },
+        {
+          title: "Frontend Engineer Intern",
+          company: "Swiggy",
+          location: "Bangalore",
+          type: "Internship",
+          category: "tech",
+          salary: "₹30,000/month",
+          description: "Work with ReactJS and TailwindCSS on live projects."
+        },
+        {
+          title: "Frontend Developer",
+          company: "Tata Consultancy Services",
+          location: "Mumbai",
+          type: "Full-Time",
+          category: "tech",
+          salary: "₹8 - ₹12 LPA",
+          description: "Develop responsive web apps using Angular and Bootstrap."
+        },
+        {
+          title: "Junior Frontend Developer",
+          company: "Infosys",
+          location: "Pune",
+          type: "Full-Time",
+          category: "tech",
+          salary: "₹6 - ₹9 LPA",
+          description: "Assist in building UI components and optimize website performance."
+        }
+      ];
+
+      const jobContainer = document.getElementById("jobContainer");
+      const loading = document.getElementById("loadingState");
+      loading.style.display = "none";
+
+      jobContainer.innerHTML = jobs.map(job => `
+        <div class="job-card">
+          <h3>${job.title}</h3>
+          <p><strong>${job.company}</strong> - ${job.location}</p>
+          <p><i class="fas fa-briefcase"></i> ${job.type} | <i class="fas fa-rupee-sign"></i> ${job.salary}</p>
+          <p>${job.description}</p>
+          <button class="apply-btn" onclick="openModal('applicationModal')">Apply Now</button>
+        </div>
+      `).join("");
+    });
+  </script>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

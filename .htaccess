@@ -1,0 +1,16 @@
+# This file should be placed in the root of your project folder.
+# It helps secure the site and ensures the backend folder isn't directly browsable.
+
+# Set the default page to load
+DirectoryIndex index.html
+
+# --- SECURITY ---
+# Prevent directory listing
+Options -Indexes
+
+# --- REWRITE RULES for the backend ---
+# This ensures that even if someone navigates to /backend/, they don't see a file list.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^backend/$ - [F]
+</IfModule>
